@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flight Test Checklist & Logger</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--ink:#14213d;--mute:#5b6b85;--line:#dbe3ef;--acc:#2563eb;--acc2:#0ea5a4;--ok:#16a34a;--warn:#f59e0b;--bad:#dc2626;--new:#fff3d6;--newink:#8a5a00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1424;--card:#16203a;--ink:#e8eefc;--mute:#9fb0cf;--line:#26335a;--acc:#6ea0ff;--acc2:#3dd6d0;--new:#3a2e10;--newink:#ffd47a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1424;--card:#16203a;--ink:#e8eefc;--mute:#9fb0cf;--line:#26335a;--acc:#6ea0ff;--acc2:#3dd6d0;--new:#3a2e10;--newink:#ffd47a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px}
+header{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-radius:18px;padding:18px 20px;position:relative;overflow:hidden}
+header h1{margin:0;font-size:1.35rem}header p{margin:4px 0 0;opacity:.9;font-size:.9rem}
+.plane{position:absolute;right:18px;top:12px;font-size:2.2rem;animation:fly 4s ease-in-out infinite}
+@keyframes fly{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(-14px,-8px) rotate(4deg)}}
+.tabs{display:flex;gap:8px;margin:14px 0;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
+.tab{flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px;border-radius:12px;font:inherit;font-weight:600;cursor:pointer;transition:.2s}
+.tab.on{background:var(--acc);color:#fff;border-color:var(--acc);transform:translateY(-1px)}
+.page{display:none;animation:in .35s ease}.page.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.cnt{margin-left:auto;font-size:.8rem;color:var(--mute);font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0 10px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
+.overall{display:flex;align-items:center;gap:14px}
+.ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:conic-gradient(var(--acc) 0%,var(--line) 0)}
+.ring span{background:var(--card);width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-size:.9rem}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.it{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;user-select:none;transition:.2s}
+.it:hover{border-color:var(--acc);transform:translateY(-1px)}
+.it input{position:absolute;opacity:0}
+.bx{flex:none;width:24px;height:24px;border:2px solid var(--mute);border-radius:7px;display:grid;place-items:center;transition:.2s}
+.bx svg{width:16px;height:16px;stroke:#fff;stroke-width:3;fill:none;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .3s}
+.it.done{background:color-mix(in srgb,var(--ok) 12%,var(--card));border-color:var(--ok)}
+.it.done .bx{background:var(--ok);border-color:var(--ok);animation:pop .3s}
+.it.done .bx svg{stroke-dashoffset:0}.it.done .tx{text-decoration:line-through;color:var(--mute)}
+@keyframes pop{50%{transform:scale(1.3)}}
+.it:focus-within{outline:2px solid var(--acc)}
+.tag{font-size:.65rem;background:var(--new);color:var(--newink);padding:2px 6px;border-radius:8px;font-weight:700;margin-left:auto;white-space:nowrap}
+.btns{display:flex;gap:8px;flex-wrap:wrap}
+button.b{border:0;background:var(--acc);color:#fff;padding:10px 14px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer;transition:.2s}
+button.b:hover{filter:brightness(1.1);transform:translateY(-1px)}button.b.g{background:var(--card);color:var(--ink);border:1px solid var(--line)}button.b.r{background:var(--bad)}
+label.f{display:flex;flex-direction:column;justify-content:flex-end;gap:4px;min-width:0;font-size:.78rem;line-height:1.25;color:var(--mute);font-weight:600}
+input[type=text],input[type=number],input[type=time],input[type=date],select,textarea{width:100%;min-width:0;height:44px;margin:0;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit}
+textarea{height:auto;min-height:70px;resize:vertical}
+input,select,textarea{font-size:16px}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}
+input[type=number]::-webkit-outer-spin-button,input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[readonly]{border-style:dashed;background:color-mix(in srgb,var(--acc) 8%,var(--bg))}
+input[type=date],input[type=time]{min-width:0;-webkit-appearance:none;appearance:none}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--acc);border-color:transparent}
+.g-read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px;align-items:end}
+@media (min-width:600px){.g-read{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px}}
+@media (max-width:340px){.g-read{grid-template-columns:1fr}}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.round{border:1px solid var(--line);border-left:5px solid var(--acc);border-radius:12px;padding:10px;margin-bottom:10px;animation:in .3s}
+.round.Good{border-left-color:var(--ok)}.round.Issue{border-left-color:var(--warn)}.round.Crash{border-left-color:var(--bad)}
+.rh{display:flex;align-items:center;margin-bottom:6px;font-weight:700}.rh button{margin-left:auto;background:none;border:0;color:var(--bad);cursor:pointer;font-size:1.1rem}
+.hist{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:8px;font-size:.9rem}
+.hist b{display:block}.muted{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,40px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;transition:.3s;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+summary{cursor:pointer;font-size:1.05rem}#tw{font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{.tabs,.btns,.plane{display:none}.page{display:block!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="plane">✈️</div><h1>Flight Test Checklist & Logger</h1><p>Aeromodelling Club · weekly test session · tick as you go, it saves automatically</p></header>
+<div class="tabs"><button class="tab on" data-p="p1">1 · Prep & Pre-flight</button><button class="tab" data-p="p2">2 · Flight Log & Summary</button></div>
+
+<section class="page on" id="p1">
+<div class="card overall"><div class="ring" id="ring"><span id="rp">0%</span></div><div><b id="ot">Let’s get ready</b><div class="muted" id="os">0 of 0 items checked</div></div><button class="b g" style="margin-left:auto" id="rst">Reset ticks</button></div>
+<div id="secs"></div>
+</section>
+
+<section class="page" id="p2">
+<div class="card"><h2>🧾 Session details</h2><div class="g2">
+<label class="f">Date<input type="date" data-f="date"></label>
+<label class="f">Aircraft name / ID<input type="text" data-f="plane" placeholder="e.g. Trainer-02"></label></div></div>
+<div class="card"><h2>📏 Readings</h2><div class="g-read">
+<label class="f">Take-off weight (g)<input type="number" inputmode="decimal" step="any" data-f="auw"></label>
+<label class="f">Battery config<input type="text" data-f="batt" placeholder="e.g. 4S 3300 mAh"></label>
+<label class="f">Static thrust (g)<input type="number" inputmode="decimal" step="any" data-f="thrust"></label>
+<label class="f">Thrust-to-weight (auto)<input type="text" id="tw" readonly tabindex="-1" placeholder="auto"></label>
+<label class="f">Prop (size × pitch)<input type="text" data-f="prop" placeholder="e.g. 11×7"></label>
+<label class="f">Temperature (°C)<input type="number" inputmode="decimal" step="any" data-f="temp"></label></div></div>
+<div class="card"><h2>🛫 Flight rounds <span class="cnt" id="rc">0 rounds</span></h2><div id="rounds"></div><button class="b" id="addr">＋ Add round</button></div>
+<div class="card"><h2>📝 Summary</h2>
+<label class="f">What went well<textarea data-f="well"></textarea></label><br>
+<label class="f">What went wrong<textarea data-f="wrong"></textarea></label><br>
+<label class="f">If wrong, what is the SOP / fix?<textarea data-f="sop"></textarea></label><br>
+<label class="f">Editor name<input type="text" data-f="editor"></label>
+<div class="btns" style="margin-top:12px"><button class="b" id="save">💾 Save & sync</button><button class="b g" id="copy">📋 Copy report</button><button class="b g" id="syncB">☁️ Sync now</button><button class="b g" id="openS">📄 Open Sheet</button><button class="b g" id="new">🆕 New session</button></div><div class="muted" id="sst" style="margin-top:8px"></div></div>
+<div class="card"><h2>📚 History <span class="cnt" id="hc"></span></h2><div id="hist"></div></div>
+</section>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+/* ===== SETTINGS: change these, save, refresh ===== */
+const SHEET_API   = '';     // Apps Script web app URL (ends in /exec). '' = no syncing
+const SHEET_LINK  = '';     // Google Sheet link used by the Open Sheet button
+const SECRET_KEY  = '';     // same key as SECRET in the Apps Script. '' = off
+const AUTO_SYNC   = true;   // true = the Save button also syncs to the Sheet
+const TITLE       = 'Flight Test Checklist & Logger';
+/* ================================================== */
+// Items starting with "+" are suggested additions beyond the original list.
+const SECS=[
+{id:'sp',t:'Electronics spares',i:'⚡',a:['ESCs','Receiver','Battery','Propellers','Extenders','Spare transmitter cells','Cell meter (8)','Multimeter','+Spare servos & horns']},
+{id:'su',t:'Supplies',i:'🧰',a:['Masking tape','Cricket tape','T6','Screwdriver box','Weighing scale','Ballast','Prop nuts','Control rods','Cutters & precision knife','Pen','CA','Extra balsa / coro','Payload (if any)','Measuring tape','Zip ties & rubber bands','LiPo bag','Bubble wrap for battery','+First-aid kit','+Phone / camera for video','+Water']},
+{id:'pf',t:'Pre-flight',i:'🔍',a:['CG balance','Transmitter–receiver binding','Control surfaces','Propeller tightness','Thrust','Wind','Battery % before flight','+Control direction check (move stick, watch surface)','+Motor & prop direction','+Throttle cut / arming switch check','+Flight area clear & spotter ready','+Battery voltage per cell logged']},
+{id:'po',t:'Post-flight',i:'🏁',a:['Battery % after flight','+Airframe damage check','+Loose screws / linkages','+LiPo stored or discharged safely']}];
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+let S={c:{},f:{},r:[]},H=[];
+const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+S=ld('afc_draft')||S;H=ld('afc_hist')||[];
+const persist=()=>sv('afc_draft',S);
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');setTimeout(()=>t.classList.remove('on'),1800)}
+// tabs
+$$('.tab').forEach(b=>b.onclick=()=>{$$('.tab').forEach(x=>x.classList.toggle('on',x===b));$$('.page').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));scrollTo({top:0,behavior:'smooth'})});
+// checklist
+function build(){
+ $('#secs').innerHTML=SECS.map(s=>`<div class="card"><h2>${s.i} ${s.t}<span class="cnt" id="n-${s.id}"></span></h2><div class="bar"><i id="b-${s.id}"></i></div><div class="items">${s.a.map((x,k)=>{const n=x[0]==='+',id=s.id+k,tx=n?x.slice(1):x;return`<label class="it" data-id="${id}" data-s="${s.id}"><input type="checkbox"><span class="bx"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L19 7"/></svg></span><span class="tx">${tx}</span>${n?'<span class="tag">NEW</span>':''}</label>`}).join('')}</div></div>`).join('');
+ $$('.it').forEach(el=>{const cb=el.querySelector('input');cb.checked=!!S.c[el.dataset.id];cb.onchange=()=>{S.c[el.dataset.id]=cb.checked;persist();upd()}});
+ upd()}
+function upd(){let T=0,D=0;SECS.forEach(s=>{const els=$$(`.it[data-s="${s.id}"]`);const d=els.filter(e=>e.querySelector('input').checked).length;els.forEach(e=>e.classList.toggle('done',e.querySelector('input').checked));$('#n-'+s.id).textContent=d+'/'+els.length;$('#b-'+s.id).style.width=(d/els.length*100)+'%';T+=els.length;D+=d});
+ const p=Math.round(D/T*100);$('#rp').textContent=p+'%';$('#ring').style.background=`conic-gradient(var(--acc) ${p}%,var(--line) 0)`;$('#os').textContent=D+' of '+T+' items checked';
+ $('#ot').textContent=p===100?'🎉 All clear — ready to fly!':p>50?'Almost there':'Let’s get ready'}
+let rr=false;$('#rst').onclick=function(){if(!rr){rr=true;this.textContent='Tap again to confirm';setTimeout(()=>{rr=false;this.textContent='Reset ticks'},2500);return}rr=false;S.c={};persist();build();this.textContent='Reset ticks'};
+// fields
+$$('[data-f]').forEach(el=>{if(S.f[el.dataset.f]!=null)el.value=S.f[el.dataset.f];el.oninput=()=>{S.f[el.dataset.f]=el.value;persist();updTW()}});
+if(!S.f.date){S.f.date=today();$('[data-f=date]').value=S.f.date;persist()}
+// rounds
+const RF=[['pilot','Pilot name','text'],['time','Time','time'],['test','Test round / purpose','text'],['dur','Flight time (mm:ss)','text'],['b0','Battery % before','number'],['b1','Battery % after','number']];
+function rounds(){$('#rc').textContent=S.r.length+(S.r.length===1?' round':' rounds');
+ $('#rounds').innerHTML=S.r.map((r,i)=>`<div class="round ${r.res||''}"><div class="rh">Round ${i+1}<button data-d="${i}" title="Delete">✕</button></div><div class="g2">${RF.map(([k,l,t])=>`<label class="f">${l}<input type="${t}" data-r="${i}" data-k="${k}" value="${(r[k]||'').toString().replace(/"/g,'&quot;')}"></label>`).join('')}<label class="f">Result<select data-r="${i}" data-k="res"><option value="">—</option>${['Good','Issue','Crash'].map(o=>`<option ${r.res===o?'selected':''}>${o}</option>`).join('')}</select></label></div><label class="f" style="margin-top:8px">Notes<input type="text" data-r="${i}" data-k="note" value="${(r.note||'').replace(/"/g,'&quot;')}"></label></div>`).join('');
+ $$('[data-r]').forEach(el=>el.oninput=()=>{S.r[el.dataset.r][el.dataset.k]=el.value;persist();if(el.dataset.k==='res')el.closest('.round').className='round '+el.value});
+ $$('[data-d]').forEach(b=>b.onclick=()=>{S.r.splice(b.dataset.d,1);persist();rounds()})}
+$('#addr').onclick=()=>{const l=S.r[S.r.length-1]||{};const n=new Date();S.r.push({pilot:l.pilot||'',time:n.toTimeString().slice(0,5)});persist();rounds()};
+// report + history
+function pct(){const t=SECS.reduce((a,s)=>a+s.a.length,0);return Math.round(Object.values(S.c).filter(Boolean).length/t*100)}
+function report(d){const f=d.f,L=[`FLIGHT TEST REPORT — ${f.date||''}`,`Aircraft: ${f.plane||'-'} | Battery: ${f.batt||'-'}`,`AUW ${f.auw||'-'} g | Thrust ${f.thrust||'-'} g | T/W ${twv(f)} | Prop ${f.prop||'-'} | Temp ${f.temp||'-'} °C`,`Checklist completed: ${d.p}%`,'','ROUNDS'];
+ d.r.forEach((r,i)=>L.push(`${i+1}. ${r.pilot||'-'} @ ${r.time||'-'} | ${r.test||'-'} | ${r.dur||'-'} | Batt ${r.b0||'-'}%→${r.b1||'-'}% | ${r.res||'-'}${r.note?' | '+r.note:''}`));
+ L.push('','WENT WELL: '+(f.well||'-'),'WENT WRONG: '+(f.wrong||'-'),'SOP / FIX: '+(f.sop||'-'),'Editor: '+(f.editor||'-'));return L.join('\n')}
+function hist(){$('#hc').textContent=H.length?H.length+' saved':'';$('#hist').innerHTML=H.length?H.map((h,i)=>`<div class="hist"><b>${h.f.date||''} · ${h.f.plane||'Aircraft'}</b><span class="muted">${h.r.length} rounds · checklist ${h.p}% · editor ${h.f.editor||'-'}</span><div>${(h.f.wrong||'').slice(0,120)||'<span class="muted">No issues noted</span>'}</div><div class="btns" style="margin-top:6px"><button class="b g" data-c="${i}">Copy</button><button class="b g" data-x="${i}">Delete</button></div></div>`).join(''):'<span class="muted">Nothing saved yet. Fill the log and tap “Save to history”.</span>';
+ $$('[data-c]').forEach(b=>b.onclick=()=>cp(report(H[b.dataset.c])));$$('[data-x]').forEach(b=>b.onclick=()=>{H.splice(b.dataset.x,1);sv('afc_hist',H);hist()})}
+function cp(t){try{navigator.clipboard.writeText(t).then(()=>toast('Report copied'),fb)}catch(e){fb()}function fb(){const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Report copied')}catch(e){toast('Copy not available')}a.remove()}}
+$('#copy').onclick=()=>cp(report({f:S.f,r:S.r,p:pct()}));
+$('#save').onclick=()=>{H.unshift(JSON.parse(JSON.stringify({f:S.f,r:S.r,p:pct()})));sv('afc_hist',H);hist();toast('Saved to history');if(AUTO_SYNC&&CFG.url)sync()};
+let nn=false;$('#new').onclick=function(){if(!nn){nn=true;this.textContent='Tap again to clear draft';setTimeout(()=>{nn=false;this.textContent='🆕 New session'},2500);return}nn=false;S={c:{},f:{date:today()},r:[]};persist();$$('[data-f]').forEach(e=>e.value=S.f[e.dataset.f]||'');build();rounds();updTW();this.textContent='🆕 New session';toast('Fresh session started')};
+// ---- thrust-to-weight ----
+function twv(f){const w=parseFloat(f.auw),t=parseFloat(f.thrust);return w>0&&t>=0?(t/w).toFixed(2):'Nil'}
+function updTW(){const v=twv(S.f);$('#tw').value=v==='Nil'?'':v}
+const CFG={url:SHEET_API.trim(),sheet:SHEET_LINK.trim(),key:SECRET_KEY};
+document.title=TITLE;document.querySelector('header h1').textContent=TITLE;
+$('#openS').onclick=()=>{CFG.sheet?window.open(CFG.sheet,'_blank','noopener'):toast('Add SHEET_LINK in the SETTINGS at the top of the code')};
+const nil=v=>(v===undefined||v===null||String(v).trim()==='')?'Nil':String(v).trim();
+function rowsOut(){
+ const f=S.f;
+ const base={'Session ID':S.id,'Logged At':new Date().toLocaleString('en-GB'),'Date':nil(f.date),'Aircraft':nil(f.plane),'Battery config':nil(f.batt),'Take-off weight (g)':nil(f.auw),'Static thrust (g)':nil(f.thrust),'Thrust-to-weight ratio':twv(f),'Prop':nil(f.prop),'Temperature (°C)':nil(f.temp)};
+ const sum={'What went well':nil(f.well),'What went wrong':nil(f.wrong),'SOP / fix':nil(f.sop),'Editor':nil(f.editor),'Checklist completed':pct()+'%'};
+ const chk={};SECS.forEach(sec=>sec.a.forEach((x,k)=>{chk[sec.t+': '+x.replace(/^\+/,'')]=S.c[sec.id+k]?'Yes':'Nil'}));
+ const rs=S.r.length?S.r:[{}];
+ return rs.map((r,i)=>Object.assign({},base,{'Round':S.r.length?i+1:'Nil','Pilot':nil(r.pilot),'Time':nil(r.time),'Test round':nil(r.test),'Flight time':nil(r.dur),'Battery % before':nil(r.b0),'Battery % after':nil(r.b1),'Result':nil(r.res),'Notes':nil(r.note)},sum,chk))}
+const st=m=>{$('#sst').textContent=m};
+async function sync(){
+ if(!CFG.url){toast('Add SHEET_API in the SETTINGS at the top of the code');return}
+ if(!S.id){S.id='S'+Date.now().toString(36);persist()}
+ st('Syncing…');
+ try{
+  const res=await fetch(CFG.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:CFG.key,sessionId:S.id,rows:rowsOut()})});
+  const t=(await res.text()).trim();
+  if(t.indexOf('OK')===0){st('✅ Synced '+t.slice(3)+' row(s) at '+new Date().toLocaleTimeString());toast('Synced to Google Sheet')}
+  else st('⚠️ Script replied: '+t.slice(0,120))
+ }catch(e){st('Sent, but the reply could not be read. Check the sheet; if the rows are there, all good.')}
+}
+$('#syncB').onclick=sync;
+build();rounds();hist();updTW();
+</script>
+</body>
+</html>
